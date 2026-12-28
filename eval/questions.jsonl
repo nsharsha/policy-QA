@@ -1,0 +1,54 @@
+{"id": 1, "question": "Do I get a per diem allowance for a business trip that lasts less than half a day?", "gold": ["301-11.2"]}
+{"id": 2, "question": "If my hotel costs more than my lodging limit, can I claim the taxes on the whole bill?", "gold": ["301-11.27"]}
+{"id": 3, "question": "What happens to my meal allowance when the organizers provide lunch?", "gold": ["301-11.18"]}
+{"id": 4, "question": "Does a free breakfast at the hotel reduce my meal allowance?", "gold": ["301-11.17"]}
+{"id": 5, "question": "How much am I paid if I share a hotel room with a colleague who is also travelling?", "gold": ["301-11.13"]}
+{"id": 6, "question": "Do I need a receipt for a $90 taxi ride?", "gold": ["301-11.25"]}
+{"id": 7, "question": "Can my dry cleaning be paid for on a long trip?", "gold": ["301-11.31"]}
+{"id": 8, "question": "Is a deposit the hotel demands to hold my room reimbursable before the trip starts?", "gold": ["301-11.32", "301-71.301"]}
+{"id": 9, "question": "What is the ceiling on actual expense reimbursement?", "gold": ["301-11.303"]}
+{"id": 10, "question": "My actual costs went above the ceiling. Can I be paid the difference?", "gold": ["301-11.305"]}
+{"id": 11, "question": "When can an agency set a per diem lower than the standard rate?", "gold": ["301-11.200"]}
+{"id": 12, "question": "What lodging rate applies if there are no hotels where I am working?", "gold": ["301-11.8"]}
+{"id": 13, "question": "Can I get a rest day after a very long flight overseas?", "gold": ["301-11.20"]}
+{"id": 14, "question": "Are weekends in the middle of a trip covered by per diem?", "gold": ["301-11.21"]}
+{"id": 15, "question": "Am I required to book the government contract airfare?", "gold": ["301-10.110"]}
+{"id": 16, "question": "Can I keep the compensation an airline offered for giving up my seat?", "gold": ["301-10.123"]}
+{"id": 17, "question": "Do I have to fly a US airline for government-funded international flights?", "gold": ["301-10.135"]}
+{"id": 18, "question": "When is using a foreign airline considered a necessity?", "gold": ["301-10.138"]}
+{"id": 19, "question": "May I book a sleeper compartment on an overnight train?", "gold": ["301-10.161"]}
+{"id": 20, "question": "How is the mileage payment for using my own car worked out?", "gold": ["301-10.301"]}
+{"id": 21, "question": "Will the agency pay for parking my car at the airport while I travel?", "gold": ["301-10.308"]}
+{"id": 22, "question": "Are Uber and Lyft rides reimbursable on official travel?", "gold": ["301-10.420"]}
+{"id": 23, "question": "How much tip can I claim for a cab ride?", "gold": ["301-10.421"]}
+{"id": 24, "question": "Does the government cover collision damage insurance on a rental car within the continental US?", "gold": ["301-10.451"]}
+{"id": 25, "question": "Can I keep the refund for an airline ticket I did not use?", "gold": ["301-10.106"]}
+{"id": 26, "question": "When may I fly in a class above coach?", "gold": ["301-10.103"]}
+{"id": 27, "question": "Within how many days must the agency pay a proper travel claim?", "gold": ["301-71.204"]}
+{"id": 28, "question": "Is there a fee owed to the employee if the claim is paid late?", "gold": ["301-71.209"]}
+{"id": 29, "question": "What is the smallest late payment fee that actually gets paid?", "gold": ["301-71.211"]}
+{"id": 30, "question": "For how long can a travel advance stay outstanding?", "gold": ["301-71.302"]}
+{"id": 31, "question": "I received an advance but the trip was cancelled. What must I do?", "gold": ["301-71.305"]}
+{"id": 32, "question": "May refreshments be served at an official agency conference?", "gold": ["301-74.7"]}
+{"id": 33, "question": "Can an agency book hotel rooms directly for a conference in Washington DC?", "gold": ["301-74.12"]}
+{"id": 34, "question": "Can an employee be repaid a discounted early registration fee before attending?", "gold": ["301-74.23"]}
+{"id": 35, "question": "What must the traveller do if they cannot attend an event whose fee was already repaid?", "gold": ["301-74.24"]}
+{"id": 36, "question": "Which costs should be weighed when planning a conference?", "gold": ["301-74.2"]}
+{"id": 37, "question": "Which baggage expenses can the agency pay?", "gold": ["301-12.2"]}
+{"id": 38, "question": "Who has to sign a travel authorization?", "gold": ["301-71.104"]}
+{"id": 39, "question": "Can one authorization cover several employees travelling together?", "gold": ["301-71.102"]}
+{"id": 40, "question": "Can a claim be paid when the employee did not attach the authorization?", "gold": ["301-71.202"]}
+{"id": 41, "question": "What must an agency do after it refuses part of an employee's claim?", "gold": ["301-71.206"]}
+{"id": 42, "question": "Do late payment fees count as wages on the employee's tax form?", "gold": ["301-71.212"]}
+{"id": 43, "question": "Which costs must be itemized when I am on actual expense?", "gold": ["301-11.306"]}
+{"id": 44, "question": "What counts as a taxable extended temporary duty assignment?", "gold": ["301-11.601"]}
+{"id": 45, "question": "How can I ask for the per diem rate of a location to be reviewed?", "gold": ["301-11.26"]}
+{"id": 46, "question": "Do I have to write down the exact departure and arrival times on my claim?", "gold": ["301-11.10"]}
+{"id": 47, "question": "Where are the maximum lodging and meal rates published?", "gold": ["301-11.6"]}
+{"id": 48, "question": "Must a hotel honour a generic federal tax exemption certificate?", "gold": ["301-11.29"]}
+{"id": 49, "question": "When can I use the seat upgrade programs that airlines offer?", "gold": ["301-10.121"]}
+{"id": 50, "question": "What should I do if I change a flight reservation or do not use it?", "gold": ["301-10.104"]}
+{"id": 51, "question": "My trip was cut short after I had prepaid the hotel. What will I get back?", "gold": ["301-11.16"]}
+{"id": 52, "question": "Is personal accident insurance on a rental car reimbursable?", "gold": ["301-10.452"]}
+{"id": 53, "question": "What happens to me if I travel by a different method than the one authorized?", "gold": ["301-10.6"]}
+{"id": 54, "question": "Will the agency pay extra travel costs for an employee with a disability?", "gold": ["301-13.1", "301-13.2"]}
