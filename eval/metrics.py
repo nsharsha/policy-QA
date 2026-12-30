@@ -75,3 +75,37 @@ def refusal_confusion(rows):
             "accuracy": (tp + tn) / total if total else 0.0,
             "false_refusal_rate": fn / (tp + fn) if tp + fn else 0.0,
             "unanswerable_answered_rate": fp / (tn + fp) if tn + fp else 0.0}
+
+
+def cohen_kappa(a, b):
+    """Cohen's kappa for two equal-length lists of categorical labels."""
+    n = len(a)
+    if n == 0 or n != len(b):
+        raise ValueError("need two non-empty lists of equal length")
+    observed = sum(x == y for x, y in zip(a, b, strict=True)) / n
+    labels = set(a) | set(b)
+    expected = sum((a.count(c) / n) * (b.count(c) / n) for c in labels)
+    return 1.0 if expected == 1 else (observed - expected) / (1 - expected)
+
+
+def _ranks(values):
+    order = sorted(range(len(values)), key=lambda i: values[i])
+    ranks = [0.0] * len(values)
+    i = 0
+    while i < len(order):
+        j = i
+        while j + 1 < len(order) and values[order[j + 1]] == values[order[i]]:
+            j += 1
+        for k in range(i, j + 1):
+            ranks[order[k]] = (i + j) / 2 + 1  # average rank for ties
+        i = j + 1
+    return ranks
+
+
+def spearman(x, y):
+    """Spearman rank correlation (Pearson on average ranks)."""
+    rx, ry = _ranks(x), _ranks(y)
+    mx, my = statistics.fmean(rx), statistics.fmean(ry)
+    num = sum((a - mx) * (b - my) for a, b in zip(rx, ry, strict=True))
+    den = math.sqrt(sum((a - mx) ** 2 for a in rx) * sum((b - my) ** 2 for b in ry))
+    return num / den if den else 0.0

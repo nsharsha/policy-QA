@@ -1,13 +1,16 @@
 PY ?= .venv/bin/python
 PIP ?= .venv/bin/pip
 
-.PHONY: install test eval ingest run lint format
+.PHONY: install test test-integration eval ingest run lint format
 
 install:
 	python3.11 -m venv .venv && $(PIP) install -r requirements.txt
 
 test:
 	$(PY) -m pytest -q
+
+test-integration:
+	LLM_BASE_URL=$${LLM_BASE_URL:-http://localhost:11434/v1} $(PY) -m pytest -q -m integration
 
 eval:
 	$(PY) eval/run_eval.py

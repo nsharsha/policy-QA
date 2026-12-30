@@ -46,3 +46,15 @@ def test_refusal_confusion():
     assert (r["answered_ok"], r["false_refusal"], r["correct_refusal"], r["should_have_refused"]) == (1, 1, 2, 1)
     assert r["accuracy"] == 0.6 and r["false_refusal_rate"] == 0.5
     assert abs(r["unanswerable_answered_rate"] - 1 / 3) < 1e-9
+
+
+def test_cohen_kappa():
+    assert M.cohen_kappa([1, 1, 0, 0], [1, 1, 0, 0]) == 1.0
+    assert abs(M.cohen_kappa([1, 1, 0, 0], [1, 0, 1, 0])) < 1e-9          # chance-level agreement
+    assert abs(M.cohen_kappa([1, 1, 1, 0], [1, 1, 0, 0]) - 0.5) < 1e-9
+
+
+def test_spearman_handles_ties_and_direction():
+    assert abs(M.spearman([1, 2, 3, 4], [10, 20, 30, 40]) - 1.0) < 1e-9
+    assert abs(M.spearman([1, 2, 3, 4], [4, 3, 2, 1]) + 1.0) < 1e-9
+    assert abs(M.spearman([1, 2, 2, 3], [1, 2, 2, 3]) - 1.0) < 1e-9
