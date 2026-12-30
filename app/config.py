@@ -14,7 +14,10 @@ class Settings(BaseSettings):
     # Retrieval / answering
     retrieval_mode: str = "dense"
     top_k: int = 3
-    min_retrieval_score: float = 0.0  # calibrated on the dev set in Step 6
+    # Top-1 dense (MiniLM cosine) score below which we refuse without calling the LLM.
+    # Calibrated on the dev split by eval/calibrate_threshold.py (0.03 below the lowest answerable score);
+    # re-calibrate whenever the embedding model, chunking or retrieval mode changes.
+    min_retrieval_score: float = 0.41
     regulation_version: str = "2024-12-31"  # eCFR version date of the ingested text
     prompt_version: str = "answer_v1"
 

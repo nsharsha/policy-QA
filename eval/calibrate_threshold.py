@@ -14,6 +14,7 @@ from app import ingest  # noqa: E402
 from app.retriever import Retriever  # noqa: E402
 from eval.validate_dataset import load  # noqa: E402
 
+SAFETY_MARGIN = 0.03
 OUT = os.path.join(os.path.dirname(__file__), "results", "threshold_calibration.json")
 
 
@@ -55,10 +56,13 @@ if __name__ == "__main__":
     for row in table:
         print(f"{row['threshold']:9.2f}  {row['answerable_kept']:15.3f}  {row['unanswerable_refused']:20.3f}  "
               f"{row['precision']:9.3f} {row['f1']:5.3f}")
-    # choose: highest threshold that still keeps >=97% of answerable questions, then best F1 among those
-    eligible = [r for r in table if r["answerable_kept"] >= 0.97]
-    best = max(eligible, key=lambda r: (r["f1"], r["threshold"])) if eligible else max(table, key=lambda r: r["f1"])
-    print("\nchosen:", best)
+    # choose a conservative gate: SAFETY_MARGIN below the lowest-scoring answerable dev question, so that no
+    # answerable question is refused on dev and unseen questions have some headroom. A false refusal costs more
+    # than an extra LLM call; the LLM itself must refuse the on-topic-but-unanswerable questions.
+    chosen_t = int((min(pos) - SAFETY_MARGIN) * 100) / 100
+    best = sweep(pos, neg, [chosen_t])[0]
+    print(f"\nchosen threshold = floor((min answerable {min(pos):.3f} - margin {SAFETY_MARGIN}) * 100) / 100 = {chosen_t}")
+    print("chosen:", best)
     lowest = sorted(zip(pos, [r["id"] for r in should_answer], strict=True))[:5]
     print("lowest-scoring answerable questions (id: score):", [(i, round(s, 3)) for s, i in lowest])
     highest = sorted(zip(neg, [r["id"] for r in should_refuse], strict=True), reverse=True)[:5]
