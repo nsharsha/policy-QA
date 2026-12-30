@@ -278,7 +278,7 @@ def build():
     by_cat = {}
     for r in rows:
         by_cat.setdefault(r["category"], []).append(r)
-    for cat, items in by_cat.items():
+    for items in by_cat.values():
         rng.shuffle(items)
         n_test = round(len(items) * TEST_FRACTION)
         for i, r in enumerate(items):
