@@ -94,6 +94,21 @@ def test_llm_request_uses_context_prompt_and_temperature_zero():
     assert "Does breakfast matter?" in body["messages"][1]["content"]
 
 
+def test_no_authorization_header_when_api_key_is_empty(monkeypatch):
+    # regression: "Bearer " with an empty key is an illegal header on a real connection (found against Ollama)
+    monkeypatch.setattr(settings, "llm_api_key", "")
+    headers = {}
+
+    def handler(request):
+        headers.update(request.headers)
+        return httpx.Response(200, json={"choices": [{"message": {"content": GOOD}}]})
+    llm.chat([{"role": "user", "content": "x"}], transport=httpx.MockTransport(handler))
+    assert "authorization" not in headers
+    monkeypatch.setattr(settings, "llm_api_key", "k")
+    llm.chat([{"role": "user", "content": "x"}], transport=httpx.MockTransport(handler))
+    assert headers["authorization"] == "Bearer k"
+
+
 def test_invalid_json_is_retried_once_then_refused():
     seen = []
     out = llm.generate("q", HITS, transport=mock_transport(["nope", "still nope"], seen))

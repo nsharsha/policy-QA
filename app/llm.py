@@ -26,7 +26,7 @@ def build_messages(question, hits, feedback=None):
 def chat(messages, transport=None):
     """POST /chat/completions with one retry on network errors; returns the message content."""
     url = settings.llm_base_url.rstrip("/") + "/chat/completions"
-    headers = {"Authorization": f"Bearer {settings.llm_api_key}"}
+    headers = {"Authorization": f"Bearer {settings.llm_api_key}"} if settings.llm_api_key else {}
     body = {"model": settings.llm_model, "temperature": 0, "messages": messages,
             "response_format": {"type": "json_object"}}
     last = None
