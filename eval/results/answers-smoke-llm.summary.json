@@ -1,0 +1,60 @@
+{
+ "n_total": 8,
+ "n_errors": 0,
+ "n_scored": 8,
+ "refusal": {
+  "answered_ok": 8,
+  "false_refusal": 0,
+  "correct_refusal": 0,
+  "should_have_refused": 0,
+  "accuracy": 1.0,
+  "false_refusal_rate": 0.0,
+  "unanswerable_answered_rate": 0.0
+ },
+ "refusal_by_category": {
+  "factual": {
+   "n": 5,
+   "refused_share": 0.0
+  },
+  "numeric": {
+   "n": 3,
+   "refused_share": 0.0
+  }
+ },
+ "citation_precision": 0.875,
+ "citation_recall": 0.875,
+ "faithfulness": 1.0,
+ "fully_faithful_share": 1.0,
+ "relevance": 0.875,
+ "judge_unscored": 0,
+ "latency_ms": {
+  "p50": 7579,
+  "p95": 9345
+ },
+ "unanswerable_answered_ids": [],
+ "false_refusal_ids": [],
+ "ambiguous": {
+  "n": 0,
+  "refused": 0,
+  "low_confidence": 0
+ },
+ "config": {
+  "tag": "smoke-llm",
+  "git_sha": "1ed384d",
+  "mode": "llm",
+  "split": "dev",
+  "dataset_sha256": "92c38c3bc83c2b67dd88db9a684ecd506a13dbdb9a056b9ec4247b838f4cc053",
+  "generator": "llama3.1:8b",
+  "judge": "qwen2.5:14b",
+  "prompt_version": "answer_v1",
+  "judge_prompts": [
+   "judge_faithfulness_v1",
+   "judge_relevance_v1"
+  ],
+  "retrieval_mode": "dense",
+  "top_k": 3,
+  "min_retrieval_score": 0.41,
+  "regulation_version": "2024-12-31",
+  "date": "2026-12-31"
+ }
+}
