@@ -1,6 +1,8 @@
 """Writes eval/questions.jsonl. Questions are paraphrased by hand (they do not copy the section titles);
 'gold' lists every section that legitimately answers the question."""
-import json, os
+import json
+import os
+
 Q = [
 ("Do I get a per diem allowance for a business trip that lasts less than half a day?", ["301-11.2"]),
 ("If my hotel costs more than my lodging limit, can I claim the taxes on the whole bill?", ["301-11.27"]),

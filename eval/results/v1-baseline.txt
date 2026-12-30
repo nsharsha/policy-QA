@@ -1,0 +1,6 @@
+54 questions, 239 sections, 268 chunks
+mode        R@1    R@3    R@5    MRR
+bm25      0.593  0.833  0.870  0.704
+dense     0.778  0.889  0.944  0.842
+hybrid    0.741  0.889  0.907  0.816
+questions with no gold section in top 5: {'bm25': [1, 9, 14, 22, 33, 51, 54], 'dense': [15, 17, 22], 'hybrid': [9, 14, 15, 51, 54]}

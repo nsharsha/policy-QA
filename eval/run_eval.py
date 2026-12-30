@@ -33,5 +33,5 @@ if __name__ == "__main__":
     for mode in ("bm25", "dense", "hybrid"):
         res, ranks = evaluate(r, qs, mode)
         print(f"{mode:8s} {res['recall@1']:6.3f} {res['recall@3']:6.3f} {res['recall@5']:6.3f} {res['mrr']:6.3f}")
-        misses[mode] = [q["id"] for q, rk in zip(qs, ranks) if not rk or rk > 5]
+        misses[mode] = [q["id"] for q, rk in zip(qs, ranks, strict=True) if not rk or rk > 5]
     print("questions with no gold section in top 5:", misses)
