@@ -1,13 +1,11 @@
 import json
 import os
 
-import httpx
 import pytest
 from fastapi.testclient import TestClient
 
 from app import ingest
 from app.main import app
-from app.qa import build_prompt, call_llm
 from eval.run_eval import evaluate
 
 
@@ -44,19 +42,6 @@ def test_ask_rejects_short_question():
 
 def test_unknown_section_404():
     assert TestClient(app).get("/sections/999-1.1").status_code == 404
-
-
-def test_llm_call_uses_context_prompt():
-    seen = {}
-
-    def handler(request):
-        seen["body"] = json.loads(request.content)
-        return httpx.Response(200, json={"choices": [{"message": {"content": "No. [41 CFR 301-11.17]"}}]})
-
-    out = call_llm("p", base_url="http://llm.test/v1", transport=httpx.MockTransport(handler))
-    assert out.startswith("No.")
-    assert seen["body"]["temperature"] == 0
-    assert "only the context" in build_prompt("q", [{"citation": "c", "title": "t", "text": "x"}])
 
 
 def test_retrieval_quality_regression(retriever):

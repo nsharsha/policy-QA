@@ -1,0 +1,22 @@
+"""Central configuration. Every setting can be overridden by an environment variable or a local `.env` file."""
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    # LLM (any OpenAI-compatible endpoint, e.g. Ollama at http://localhost:11434/v1). Unset = extractive mode.
+    llm_base_url: str | None = None
+    llm_model: str = "llama3.1:8b"
+    llm_api_key: str = ""
+    llm_timeout_s: float = 120.0
+
+    # Retrieval / answering
+    retrieval_mode: str = "dense"
+    top_k: int = 3
+    min_retrieval_score: float = 0.0  # calibrated on the dev set in Step 6
+    regulation_version: str = "2024-12-31"  # eCFR version date of the ingested text
+    prompt_version: str = "answer_v1"
+
+
+settings = Settings()

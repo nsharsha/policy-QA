@@ -1,17 +1,16 @@
-"""Answer assembly: cite the retrieved sections and highlight the best-matching sentences.
+"""Answer assembly: retrieve, gate on relevance, answer (extractive or LLM), validate citations.
 
-Default answers are extractive (no LLM). If LLM_BASE_URL is set, an OpenAI-compatible
-chat endpoint is asked to answer from the retrieved text only; citations are still
-the retrieved sections, never text produced by the model.
+Default answers are extractive (no LLM). If LLM_BASE_URL is set, an OpenAI-compatible chat endpoint answers from the
+retrieved text only. Citations in the response are always the retrieved sections, never text produced by the model.
 """
-import os
 import re
+import time
 
-import httpx
-
+from . import citations as cit
+from . import llm
+from .config import settings
 from .retriever import tokenize
-
-AS_OF = "2024-12-31"  # eCFR version date of the ingested text
+from .schemas import AnswerResult, Citation
 
 
 def best_sentences(question, text, n=2):
@@ -23,38 +22,55 @@ def best_sentences(question, text, n=2):
     return [s for sc, _, s in top if sc > 0]
 
 
-def build_prompt(question, hits):
-    ctx = "\n\n".join(f"[{h['citation']}] {h['title']}\n{h['text']}" for h in hits)
-    return ("Answer the question using only the context. Cite sections like [41 CFR 301-11.4]. "
-            "If the context does not contain the answer, say so.\n\n"
-            f"Context:\n{ctx}\n\nQuestion: {question}")
+def _citations(question, hits, cited_ids=None):
+    return [Citation(citation=h["citation"], section_id=h["section_id"], title=h["title"],
+                     score=round(h["score"], 4), highlights=best_sentences(question, h["text"]),
+                     cited=None if cited_ids is None else h["section_id"] in cited_ids)
+            for h in hits]
 
 
-def call_llm(prompt, base_url=None, model=None, api_key=None, transport=None):
-    base_url = base_url or os.environ["LLM_BASE_URL"]
-    r = httpx.Client(transport=transport, timeout=60).post(
-        base_url.rstrip("/") + "/chat/completions",
-        headers={"Authorization": f"Bearer {api_key or os.environ.get('LLM_API_KEY', '')}"},
-        json={"model": model or os.environ.get("LLM_MODEL", "default"), "temperature": 0,
-              "messages": [{"role": "user", "content": prompt}]})
-    r.raise_for_status()
-    return r.json()["choices"][0]["message"]["content"]
+def _refused(reason, mode, t0, hits=(), question="", cited_ids=None):
+    return AnswerResult(answer=None, mode=mode, refused=True, refusal_reason=reason,
+                        regulation_version=settings.regulation_version,
+                        model=settings.llm_model if mode == "llm" else None,
+                        prompt_version=settings.prompt_version if mode == "llm" else None,
+                        citations=_citations(question, hits, cited_ids),
+                        latency_ms=int((time.perf_counter() - t0) * 1000))
 
 
-def answer(retriever, question, k=3, min_score=0.0):
-    hits = retriever.search(question, k=k)
+def _llm_answer(question, hits, t0, transport=None):
+    ids = {h["section_id"] for h in hits}
+    out = llm.generate(question, hits, transport=transport)
+    if not out.refused:
+        ok, problems = cit.validate(out, ids)
+        if not ok:  # one corrective retry, then refuse
+            out = llm.generate(question, hits, feedback="; ".join(problems), transport=transport)
+            ok, problems = (False, []) if out.refused else cit.validate(out, ids)
+            if not out.refused and not ok:
+                return _refused("citation_check_failed", "llm", t0, hits, question)
+    if out.refused:
+        return _refused(out.reason or "model_refused", "llm", t0, hits, question)
+    cited = cit.inline_ids(out.answer) | set(out.citations)
+    return AnswerResult(answer=out.answer, mode="llm", confidence=out.confidence,
+                        regulation_version=settings.regulation_version, model=settings.llm_model,
+                        prompt_version=settings.prompt_version, citations=_citations(question, hits, cited),
+                        latency_ms=int((time.perf_counter() - t0) * 1000))
+
+
+def answer(retriever, question, k=None, mode=None, min_score=None, use_llm=None, transport=None):
+    t0 = time.perf_counter()
+    k = k or settings.top_k
+    min_score = settings.min_retrieval_score if min_score is None else min_score
+    use_llm = bool(settings.llm_base_url) if use_llm is None else use_llm
+    hits = retriever.search(question, k=k, mode=mode or settings.retrieval_mode)
+    kind = "llm" if use_llm else "extractive"
     if not hits or hits[0]["score"] <= min_score:
-        return {"answer": None, "reason": "no relevant section found", "citations": []}
+        return _refused("no_relevant_section", kind, t0, hits, question)
+    if use_llm:
+        return _llm_answer(question, hits, t0, transport)
     top = hits[0]
     highlights = best_sentences(question, top["text"])
-    text = highlights and " ".join(highlights) or top["text"][:300]
-    if os.environ.get("LLM_BASE_URL"):
-        text = call_llm(build_prompt(question, hits))
-    return {
-        "answer": text,
-        "mode": "llm" if os.environ.get("LLM_BASE_URL") else "extractive",
-        "regulation_version": AS_OF,
-        "citations": [{"citation": h["citation"], "section_id": h["section_id"], "title": h["title"],
-                       "score": round(h["score"], 4),
-                       "highlights": best_sentences(question, h["text"])} for h in hits],
-    }
+    text = " ".join(highlights) or top["text"][:300]
+    return AnswerResult(answer=text, mode="extractive", regulation_version=settings.regulation_version,
+                        citations=_citations(question, hits),
+                        latency_ms=int((time.perf_counter() - t0) * 1000))

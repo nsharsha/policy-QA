@@ -6,3 +6,4 @@ sentence-transformers>=3.0
 numpy
 pytest
 ruff
+pydantic-settings
