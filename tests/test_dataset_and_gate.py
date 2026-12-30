@@ -31,3 +31,11 @@ def test_score_gate_refuses_offtopic_without_calling_the_llm(retriever, question
 def test_score_gate_keeps_a_real_question(retriever, monkeypatch):
     monkeypatch.setattr(settings, "llm_base_url", None)
     assert not qa.answer(retriever, "Does a free breakfast at the hotel reduce my meal allowance?").refused
+
+
+def test_regression_gate_flags_a_drop_and_a_rise():
+    from eval.gate import check
+    summary = {"faithfulness": 0.90, "refusal": {"false_refusal_rate": 0.10}}
+    thresholds = {"faithfulness": {"min": 0.93}, "false_refusal_rate": {"max": 0.06}}
+    assert len(check(summary, thresholds)) == 2
+    assert check({"faithfulness": 0.95, "refusal": {"false_refusal_rate": 0.03}}, thresholds) == []

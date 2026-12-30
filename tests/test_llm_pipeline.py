@@ -48,7 +48,7 @@ def _llm_settings(monkeypatch):
 
 # --- prompt / config -------------------------------------------------------------------------------
 def test_prompt_is_versioned_and_context_only():
-    assert settings.prompt_version == "answer_v1"
+    assert settings.prompt_version == "answer_v2"
     assert "ONLY the context" in load_prompt(settings.prompt_version)
 
 
@@ -139,7 +139,7 @@ def test_http_error_raises_llm_error():
 def test_answer_llm_marks_which_sections_were_cited():
     res = qa.answer(FakeRetriever(HITS), "q?", transport=mock_transport([GOOD]))
     assert res.mode == "llm" and not res.refused and res.model == settings.llm_model
-    assert res.prompt_version == "answer_v1"
+    assert res.prompt_version == "answer_v2"
     assert [c.cited for c in res.citations] == [True, False]
     assert res.citations[0].section_id == "301-11.17"  # citations come from retrieval
 

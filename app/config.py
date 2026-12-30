@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     # re-calibrate whenever the embedding model, chunking or retrieval mode changes.
     min_retrieval_score: float = 0.41
     regulation_version: str = "2024-12-31"  # eCFR version date of the ingested text
-    prompt_version: str = "answer_v1"
+    prompt_version: str = "answer_v2"
 
 
 settings = Settings()
