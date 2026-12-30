@@ -1,0 +1,95 @@
+{
+ "n_total": 121,
+ "n_errors": 0,
+ "n_scored": 115,
+ "refusal": {
+  "answered_ok": 84,
+  "false_refusal": 1,
+  "correct_refusal": 22,
+  "should_have_refused": 8,
+  "accuracy": 0.9217391304347826,
+  "false_refusal_rate": 0.011764705882352941,
+  "unanswerable_answered_rate": 0.26666666666666666
+ },
+ "refusal_by_category": {
+  "adversarial": {
+   "n": 7,
+   "refused_share": 1.0
+  },
+  "ambiguous": {
+   "n": 6,
+   "refused_share": 0.167
+  },
+  "factual": {
+   "n": 53,
+   "refused_share": 0.0
+  },
+  "multi_section": {
+   "n": 15,
+   "refused_share": 0.067
+  },
+  "numeric": {
+   "n": 13,
+   "refused_share": 0.0
+  },
+  "off_topic": {
+   "n": 10,
+   "refused_share": 1.0
+  },
+  "paraphrase": {
+   "n": 4,
+   "refused_share": 0.0
+  },
+  "unanswerable": {
+   "n": 13,
+   "refused_share": 0.385
+  }
+ },
+ "citation_precision": 0.7817,
+ "citation_recall": 0.756,
+ "faithfulness": 0.9467,
+ "fully_faithful_share": 0.918,
+ "relevance": 0.7976,
+ "judge_unscored": 0,
+ "latency_ms": {
+  "p50": 7361,
+  "p95": 10808
+ },
+ "unanswerable_answered_ids": [
+  125,
+  126,
+  127,
+  129,
+  131,
+  134,
+  136,
+  137
+ ],
+ "false_refusal_ids": [
+  115
+ ],
+ "ambiguous": {
+  "n": 6,
+  "refused": 1,
+  "low_confidence": 0
+ },
+ "config": {
+  "tag": "dev-answer_v1-fixedval",
+  "git_sha": "b34a183",
+  "mode": "llm",
+  "split": "dev",
+  "dataset_sha256": "92c38c3bc83c2b67dd88db9a684ecd506a13dbdb9a056b9ec4247b838f4cc053",
+  "generator": "llama3.1:8b",
+  "judge": "qwen2.5:14b",
+  "prompt_version": "answer_v1",
+  "judge_prompts": [
+   "judge_faithfulness_v1",
+   "judge_relevance_v1"
+  ],
+  "retrieval_mode": "dense",
+  "top_k": 3,
+  "min_retrieval_score": 0.41,
+  "regulation_version": "2024-12-31",
+  "date": "2026-12-31"
+ }
+}

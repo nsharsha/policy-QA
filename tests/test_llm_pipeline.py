@@ -71,6 +71,19 @@ def test_validate_accepts_cited_retrieved_section():
     assert ok and not problems
 
 
+def test_inline_ids_accept_subsections_and_multiple_ids():
+    # regression (found in the first dev run): models cite "[41 CFR 301-11.11(a)]"; a strict regex refused 9 good answers
+    assert citations.inline_ids("Book via the agency [41 CFR 301-11.11(a)].") == {"301-11.11"}
+    assert citations.inline_ids("See [41 CFR 301-11.1(c)(2)] and [41 CFR 301-11.2].") == {"301-11.1", "301-11.2"}
+    assert citations.inline_ids("Both apply [41 CFR 301-11.1, 301-11.2].") == {"301-11.1", "301-11.2"}
+    assert citations.inline_ids("No bracket 301-11.1 here, or [see 301-11.1].") == set()
+
+
+def test_validate_accepts_subsection_citation():
+    out = LLMOutput(answer="Yes [41 CFR 301-11.200(a)].", citations=["301-11.200"])
+    assert citations.validate(out, {"301-11.200"}) == (True, [])
+
+
 def test_validate_rejects_missing_inline_citation():
     out = LLMOutput(answer="Deduct breakfast.", citations=["301-11.17"])
     ok, problems = citations.validate(out, {"301-11.17"})

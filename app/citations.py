@@ -3,11 +3,12 @@ import re
 
 from .schemas import SECTION_ID, LLMOutput
 
-_INLINE = re.compile(r"\[41 CFR (" + SECTION_ID.pattern + r")\]")
+_BRACKET = re.compile(r"\[(?:41 CFR|§)[^\]]*\]")
 
 
 def inline_ids(text):
-    return set(_INLINE.findall(text or ""))
+    """Section ids cited inline, e.g. [41 CFR 301-11.17], [41 CFR 301-11.11(a)] or [41 CFR 301-11.1, 301-11.2]."""
+    return {i for b in _BRACKET.findall(text or "") for i in SECTION_ID.findall(b)}
 
 
 def validate(out: LLMOutput, retrieved_ids):
