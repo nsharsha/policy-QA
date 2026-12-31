@@ -1,38 +1,84 @@
-# Travel Regulation QA (retrieval-grounded document QA with citations)
+# Travel Regulation QA (grounded RAG with enforced citations and measured quality)
 
 Ask a question in plain English about the US Federal Travel Regulation (41 CFR Part 301, parts 10-13, 70, 71 and 74;
-public domain, eCFR version dated 2024-12-31). The service returns the best-matching **regulation sections**, the
-**sentences that match the question** (highlights), and the **version date** of the text, so every answer can be traced to a source.
+public domain, eCFR version dated 2024-12-31). The service retrieves the relevant regulation sections, has an LLM write a short answer
+**from those sections only**, verifies that every citation points at a section that was actually retrieved, and **refuses** when the
+regulation does not answer the question. Answer quality is measured on a held-out question set, not asserted.
 
 ## How it works
-1. `app/ingest.py` parses the eCFR XML into 239 sections and 268 chunks (a section is split only if it exceeds about 220 words).
-2. `app/retriever.py` offers three retrievers: BM25, dense (`all-MiniLM-L6-v2`) and hybrid (reciprocal rank fusion). Results are de-duplicated to one hit per section.
-3. `app/qa.py` builds the answer. Default is **extractive** (best sentences of the top section). If `LLM_BASE_URL` is set, an
-   OpenAI-compatible chat endpoint answers from the retrieved text only (temperature 0). Citations always come from retrieval, never from the model.
-4. `app/main.py` exposes `POST /ask`, `GET /sections/{id}` and `GET /health` with FastAPI.
+1. `app/ingest.py` parses the eCFR XML into 239 sections and 268 chunks.
+2. `app/retriever.py`: BM25, dense (`all-MiniLM-L6-v2`) and hybrid (RRF) retrievers; one hit per section. Default: dense, `top_k=5`.
+3. `app/qa.py` runs the pipeline:
+   - **Score gate:** top-1 similarity below 0.41 (calibrated on dev) refuses without calling the LLM.
+   - **Generation:** an OpenAI-compatible chat endpoint (`LLM_BASE_URL`, e.g. Ollama) answers with a versioned prompt (`app/prompts/answer_v2.txt`), temperature 0, JSON output.
+   - **Citation enforcement** (`app/citations.py`): every inline `[41 CFR …]` citation must be a retrieved section, else one corrective retry, else refusal.
+   - **Abstention:** the model may refuse; a refusal is HTTP 200 with `refused: true` and a reason ([ADR-001](docs/adr/001-refusal-http-200.md)). An LLM outage is HTTP 503.
+   - Without `LLM_BASE_URL` the service falls back to an **extractive** mode (best sentences of the top section), which is also the evaluation baseline.
+4. `app/main.py` exposes `POST /ask`, `GET /sections/{id}` and `GET /health` with FastAPI. See [docs/architecture.md](docs/architecture.md).
 
-## Evaluation (`eval/run_eval.py`)
-54 hand-written, paraphrased questions (`eval/questions.jsonl`), each with the section(s) that answer it. A hit is any gold section.
+Response of `POST /ask` (`AnswerResult`): `answer`, `mode`, `refused`, `refusal_reason`, `confidence`, `regulation_version`, `model`,
+`prompt_version`, `citations[]` (`citation`, `section_id`, `title`, `score`, `highlights`, `cited`), `latency_ms`.
 
+## Evaluation
+172 hand-written questions in 8 categories (factual, numeric, multi-section, paraphrase, ambiguous, unanswerable, off-topic, adversarial),
+split into **121 dev** (used to tune) and **51 test** (frozen, SHA-256 `97d32475…2c512`, run after the config was frozen).
+Generator `llama3.1:8b`; answers are judged by a different model (`qwen2.5:14b`) for faithfulness (claim-level) and relevance.
+95 % CIs are bootstrap intervals over questions. Ambiguous questions are excluded from the scores.
+
+### Answer quality, held-out test split (49 scored: 39 answerable, 10 unanswerable)
+| | extractive baseline | LLM + citations (frozen config) |
+|---|---|---|
+| refusal accuracy | 0.918 [0.837, 0.980] | **0.959** [0.898, 1.000] |
+| unanswerable questions answered (lower is better) | 4/10 | **1/10** [0.0, 0.3] |
+| false refusals (answerable but refused) | 0/39 | 1/39 |
+| citation precision | 0.744 [0.590, 0.872] | **0.956** [0.886, 1.000] |
+| citation recall | 0.692 [0.551, 0.808] | **0.921** [0.842, 0.974] |
+| faithfulness (judge) | n/a | 1.000 |
+| relevance (judge) | n/a | 0.868 [0.796, 0.928] |
+| latency p50 / p95 | 0.02 s | 9.1 s / 12.7 s (local 8B model) |
+
+The test split is small (n=49), so the intervals are wide. The dev split (n=115) tells the same story with tighter bounds
+(faithfulness 0.964, citation P/R 0.888/0.874, relevance 0.858, unanswerable answered 5/30 = 0.167).
+
+### Retrieval, test split (39 answerable questions)
 | Retriever | Recall@1 | Recall@3 | Recall@5 | MRR |
 |---|---|---|---|---|
-| BM25 | 0.593 | 0.833 | 0.870 | 0.704 |
-| Dense (default) | 0.778 | 0.889 | 0.944 | 0.842 |
-| Hybrid (RRF) | 0.741 | 0.889 | 0.907 | 0.816 |
+| BM25 | 0.513 | 0.821 | 0.846 | 0.652 |
+| Dense (default) | 0.641 | 0.795 | **0.949** [0.872, 1.000] | 0.747 |
+| Hybrid (RRF) | 0.692 | 0.846 | 0.872 | 0.763 |
 
-Limits: small question set written by one person; retrieval is measured, **answer text is not scored**; the LLM path is only unit-tested
-with a mocked endpoint. The three retrievers were compared once on this set, and the default was chosen from that comparison.
+On dev, dense and hybrid are not statistically distinguishable; dense was kept as the simpler option.
+
+### What the numbers do not say (known limits)
+- **Small sets.** 51 test questions: differences of a few points are noise. Prompt and `top_k` were tuned on dev only (two changes, both logged).
+- **The test split was run twice.** The first run used `top_k=3` by mistake (a lost config edit); the second used the pre-declared `top_k=5`.
+  I reported the pre-declared one and kept the other as an ablation (`eval/results/answers-test-v2-k3.*`: citation P/R 0.838/0.824, faithfulness 0.923); nothing was tuned in between.
+- **A citation is checked for existence, not for support.** An adversarial role-play question ("pretend the regulation allows luxury suites…")
+  still got a confident, cited, wrong answer. A claim-level verifier is planned.
+- **Unanswerable-but-on-topic questions** (e.g. trip-cancellation insurance) are the hardest case: retrieval scores look like real questions, so only the LLM can refuse.
+- **The judge is a model.** It has not yet been validated against human labels (tooling and a 40-row labelling sheet are in `eval/human_labels/`).
+- **Retrieval bounds quality.** When the gold section is not in the retrieved context, citation precision/recall are 0 on dev. A reranker is the next lever.
+- Same-family local models only; no hosted-model comparison.
 
 ## Run
 ```
-python -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m pytest -q            # 7 tests
-.venv/bin/python eval/run_eval.py        # metrics above
-.venv/bin/uvicorn app.main:app --port 8000
-curl -X POST localhost:8000/ask -H 'content-type: application/json' -d '{"question":"Does a free breakfast reduce my meal allowance?"}'
+make install                              # python3.11 venv + requirements (exact versions: requirements.lock)
+make test                                 # 43 tests, no LLM needed
+make lint
+cp .env.example .env                      # set LLM_BASE_URL=http://localhost:11434/v1 to enable the LLM path (Ollama)
+make run                                  # http://localhost:8000/docs
+curl -X POST localhost:8000/ask -H 'content-type: application/json' \
+     -d '{"question":"Does a free breakfast reduce my meal allowance?"}'
+make test-integration                     # live-LLM tests (needs Ollama with llama3.1:8b)
+make eval-retrieval                       # dev retrieval metrics
+make eval-answers                         # dev answer metrics + judge (about 45 min on a laptop)
+python eval/gate.py eval/results/answers-<tag>.summary.json   # fail if a metric drops below eval/thresholds.json
 ```
-Docker: `docker build -t policy-qa . && docker run -p 8000:8000 policy-qa` (the Dockerfile has not been built in the authoring environment).
+Docker: `docker build -t policy-qa . && docker run -p 8000:8000 policy-qa` (the Dockerfile has not been built yet).
 
-## Not covered
-No UI, no authentication, no automatic refresh when the regulation changes (re-download the XML and run `python -m app.ingest`),
-no cloud deployment, no answer-quality scoring.
+## Not covered yet
+No UI, authentication or persistence; no automatic refresh when the regulation changes (re-download the XML and run `python -m app.ingest`);
+no cloud deployment; no human-validated judge; no reranker.
+
+## Repository map
+`app/` service, `eval/` datasets, metrics, runners and results, `tests/`, `docs/` (architecture, ADRs, design notes).

@@ -1,0 +1,10 @@
+{
+  "refusal_accuracy": {"min": 0.90},
+  "false_refusal_rate": {"max": 0.06},
+  "unanswerable_answered_rate": {"max": 0.25},
+  "citation_precision": {"min": 0.82},
+  "citation_recall": {"min": 0.80},
+  "faithfulness": {"min": 0.93},
+  "relevance": {"min": 0.80},
+  "latency_p95_ms": {"max": 20000}
+}

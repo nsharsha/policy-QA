@@ -52,8 +52,8 @@
  "relevance": null,
  "judge_unscored": 0,
  "latency_ms": {
-  "p50": 8,
-  "p95": 14
+  "p50": 22,
+  "p95": 35
  },
  "unanswerable_answered_ids": [
   128,
@@ -69,7 +69,7 @@
  },
  "config": {
   "tag": "test-extractive",
-  "git_sha": "7e26f5d",
+  "git_sha": "40d5f29",
   "mode": "extractive",
   "split": "test",
   "dataset_sha256": "97d3247559f9bebd0f90a48b75e68571306223bf6c5515b8c108f985f9e2c512",
@@ -81,7 +81,7 @@
    "judge_relevance_v1"
   ],
   "retrieval_mode": "dense",
-  "top_k": 3,
+  "top_k": 5,
   "min_retrieval_score": 0.41,
   "regulation_version": "2024-12-31",
   "date": "2026-12-31"
