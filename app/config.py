@@ -13,7 +13,7 @@ class Settings(BaseSettings):
 
     # Retrieval / answering
     retrieval_mode: str = "dense"
-    top_k: int = 3
+    top_k: int = 5  # chosen on dev: 3 -> 5 raised citation recall by 0.09 (local/development.md, Run 4)
     # Top-1 dense (MiniLM cosine) score below which we refuse without calling the LLM.
     # Calibrated on the dev split by eval/calibrate_threshold.py (0.03 below the lowest answerable score);
     # re-calibrate whenever the embedding model, chunking or retrieval mode changes.
