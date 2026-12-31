@@ -1,0 +1,9 @@
+{
+ "n": 39,
+ "faithfulness_kappa": 0.48,
+ "faithfulness_agreement": 0.846,
+ "relevance_spearman": 0.381,
+ "relevance_within_1": 0.795,
+ "human_fully_faithful_share": 0.846,
+ "judge_fully_faithful_share": 0.795
+}

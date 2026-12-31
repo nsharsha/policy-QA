@@ -56,7 +56,10 @@ On dev, dense and hybrid are not statistically distinguishable; dense was kept a
 - **A citation is checked for existence, not for support.** An adversarial role-play question ("pretend the regulation allows luxury suites…")
   still got a confident, cited, wrong answer. A claim-level verifier is planned.
 - **Unanswerable-but-on-topic questions** (e.g. trip-cancellation insurance) are the hardest case: retrieval scores look like real questions, so only the LLM can refuse.
-- **The judge is a model.** It has not yet been validated against human labels (tooling and a 40-row labelling sheet are in `eval/human_labels/`).
+- **The judge is a model, and only partly agrees with a human.** On 39 answers labelled by one person (the dataset author), the faithfulness judge agrees 84.6 % of the time
+  (Cohen's κ = 0.48, moderate); relevance agrees weakly in rank (Spearman 0.38) but is within ±1 point on 79.5 % of answers. The judge is stricter than the human on faithfulness (4 of 6 disagreements),
+  so faithfulness numbers lean conservative, but it missed 2 answers the human marked unfaithful and it rates unsupported "No" answers to unanswerable questions as highly relevant
+  (refusal accuracy, not relevance, is the metric that catches those). Treat judge scores as a trend signal, not an absolute measure. Single rater, small n.
 - **Retrieval bounds quality.** When the gold section is not in the retrieved context, citation precision/recall are 0 on dev. A reranker is the next lever.
 - Same-family local models only; no hosted-model comparison.
 
